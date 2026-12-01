@@ -20,8 +20,7 @@ void OutputLastError(LPCWSTR apiName)
         | FORMAT_MESSAGE_IGNORE_INSERTS,
         nullptr, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
         (LPWSTR)&buf, 0, nullptr);
-    Dbgprint(L"[%s] 失败，错误码 %#lx：%s\n",
-        apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+    Dbgprint(L"[%s] 失败，错误码 %#lx：%s\n",apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
     if (buf) LocalFree(buf);
 }
 
@@ -33,7 +32,15 @@ void PrintLastError(LPCWSTR apiName)
         | FORMAT_MESSAGE_IGNORE_INSERTS,
         nullptr, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
         (LPWSTR)&buf, 0, nullptr);
-    wprintf(L"[%s] 失败，错误码 %#lx：%s\n",
-        apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+    //wprintf(L"[%s] 失败，错误码 %#lx：%s\n",apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+
+    WCHAR line[512];
+    StringCchPrintfW(line, _countof(line), L"[%s] 失败，错误码 %#lx：%s\n", apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD written = 0;
+    if (out != INVALID_HANDLE_VALUE)
+        WriteConsoleW(out, line, (DWORD)wcslen(line), &written, nullptr);
+
     if (buf) LocalFree(buf);
 }

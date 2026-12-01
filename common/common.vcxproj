@@ -18,6 +18,12 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\error.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="src\error.cpp" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -71,20 +77,24 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\$(ConfigurationType)\</OutDir>
+    <OutDir>$(MSBuildProjectDirectory)\lib\$(PreferredToolArchitecture)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\$(Configuration)\</IntDir>
+    <IncludePath>$(MSBuildProjectDirectory)\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\$(ConfigurationType)\</OutDir>
+    <OutDir>$(MSBuildProjectDirectory)\lib\$(PreferredToolArchitecture)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\$(Configuration)\</IntDir>
+    <IncludePath>$(MSBuildProjectDirectory)\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <OutDir>$(MSBuildProjectDirectory)\$(ConfigurationType)\</OutDir>
+    <OutDir>$(MSBuildProjectDirectory)\lib\$(PreferredToolArchitecture)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\$(Configuration)\</IntDir>
+    <IncludePath>$(MSBuildProjectDirectory)\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <OutDir>$(MSBuildProjectDirectory)\$(ConfigurationType)\</OutDir>
+    <OutDir>$(MSBuildProjectDirectory)\lib\$(PreferredToolArchitecture)\$(Configuration)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\$(Configuration)\</IntDir>
+    <IncludePath>$(MSBuildProjectDirectory)\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -170,12 +180,6 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
   </ItemDefinitionGroup>
-  <ItemGroup>
-    <ClCompile Include="error.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="error.h" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
