@@ -6,5 +6,6 @@
   <Project Path="common/common.vcxproj" Id="ea55e600-b437-4202-8829-3928a55701c2" />
   <Project Path="M0.2 ansi2unicode全量切换/M0.2 ansi2unicode全量切换.vcxproj" Id="823ef08d-88cd-4f8d-9aa5-2aa2c1a38ff6" />
   <Project Path="M0.3 错误码翻译器/M0.3 错误码翻译器.vcxproj" Id="8b626114-7754-4eaf-858f-bb6c73b7eab7" />
+  <Project Path="M0.4 句柄实验/M0.4 句柄实验.vcxproj" Id="fff88fad-3d40-4937-8ff4-49ad774cf1ab" />
   <Project Path="M0/M0.vcxproj" Id="849e41b4-bbc0-4722-b529-189fb6d23dc9" />
 </Solution>
