@@ -20,9 +20,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\error.h" />
+    <ClInclude Include="include\pe.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\error.cpp" />
+    <ClCompile Include="src\pe.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
