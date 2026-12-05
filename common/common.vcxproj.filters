@@ -30,4 +30,12 @@
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="include\machine_types.inc">
+      <Filter>头文件</Filter>
+    </None>
+    <None Include="include\subsystems.inc">
+      <Filter>头文件</Filter>
+    </None>
+  </ItemGroup>
 </Project>

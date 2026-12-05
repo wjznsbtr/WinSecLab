@@ -5,7 +5,7 @@
 void Dbgprint(LPCWSTR format, ...);
 
 //用于窗口程序
-void OutputLastError(LPCWSTR apiName);
+void OutputLastError(LPCWSTR apiName,DWORD err);
 
 //用于console的版本
-void PrintLastError(LPCWSTR apiName);
+void PrintLastError(LPCWSTR apiName,DWORD err);

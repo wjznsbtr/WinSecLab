@@ -130,3 +130,50 @@ bool PEFile::Validate()
 首先是PEFile类的设计，构造函数负责读取文件，然后调用Validate检验合法性，同时读取dos/nt头地址。
 然后对外提供几个查询接口，以便外部代码获取PE文件基本信息。
 但其中关于错误码的部分还有待完善，因为GetLastError被我封装进我写的错误码翻译函数了，然而调用此函数时有可能错误码已经被替换掉了，所以后面打算修改一下。
+
+---
+上文错误码翻译函数参数稍微调整了一下，新加了错误码，这样外部代码需要显示调用GetLastError，可以有效防止错误码被新错误覆盖。\
+今天又把Machine和Subsystem字段优化了一下，从打印字节变成了字符串，可以直接显示类型名称
+关键代码如下：
+```cpp
+const char* MachineToString(WORD machine)
+{
+	switch (machine)
+	{
+#define X_MACHINE(value,name) case value: return name;
+		#include "machine_types.inc"
+#undef X_MACHINE
+	default: return "Unknown";
+	}
+
+}
+
+const char* SubsystemToString(WORD subsystem)
+{
+	switch (subsystem)
+	{
+#define X_SUBSYSTEM(value,name) case value: return name;
+		#include "subsystems.inc"
+#undef X_MACHINE
+	default: return "Unknown";
+	}
+}
+```
+这里使用的是X-Macro技术，包含以下两步：
+1. 在相应文件中定义如下内容
+```cpp
+X(IMAGE_FILE_MACHINE_I386,  "x86 (I386)")
+X(IMAGE_FILE_MACHINE_AMD64, "x64 (AMD64)")
+X(IMAGE_FILE_MACHINE_ARM64, "ARM64")
+```
+2. 预处理器会把`X_SUBSYSTEM`这个宏展开，类似于
+```cpp
+case IMAGE_FILE_MACHINE_I386: return "x86 (I386)";
+case IMAGE_FILE_MACHINE_AMD64: return "x64 (AMD64)";
+case IMAGE_FILE_MACHINE_ARM64: return "ARM64";
+```
+简而言之，就是利用了预处理器的文本替换功能
+
+这一部分做到这里基本上算完结了，其实这部分说难也难，说不难也不难。
+难点在于怎么设计PEFile类以保证文件资源能够正常释放，避免内存泄漏；
+不难的地方在于核心原理就是拿结构体去定位各字段名，没有什么复杂的技术。

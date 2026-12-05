@@ -13,14 +13,16 @@ PEFile::PEFile(const std::wstring& path)
 		);
 	if (hFile == INVALID_HANDLE_VALUE)
 	{
-		
+		lastError_ = GetLastError();
 		lastErrorApi_ = L"CreateFileW";
 		valid_ = false;
 		return;
 	}
 
 	unsigned filesize = GetFileSize(hFile,nullptr);
-	if (filesize == INVALID_FILE_SIZE) {
+	if (filesize == INVALID_FILE_SIZE)
+	{
+		lastError_ = GetLastError();
 		lastErrorApi_ = L"GetFileSize";
 		valid_ = false;
 		CloseHandle(hFile);
@@ -32,7 +34,7 @@ PEFile::PEFile(const std::wstring& path)
 	BOOL read = ReadFile(hFile, buffer_.data(), filesize, &bytesRead, nullptr);
 	if (read == FALSE)
 	{
-		
+		lastError_ = GetLastError();
 		lastErrorApi_ = L"ReadFile";
 		valid_ = false;
 		CloseHandle(hFile);
@@ -66,4 +68,27 @@ bool PEFile::Validate()
 	//x32/x64
 
 	return true;
+}
+
+const char* MachineToString(WORD machine)
+{
+	switch (machine)
+	{
+#define X_MACHINE(value,name) case value: return name;
+		#include "machine_types.inc"
+#undef X_MACHINE
+	default: return "Unknown";
+	}
+
+}
+
+const char* SubsystemToString(WORD subsystem)
+{
+	switch (subsystem)
+	{
+#define X_SUBSYSTEM(value,name) case value: return name;
+		#include "subsystems.inc"
+#undef X_MACHINE
+	default: return "Unknown";
+	}
 }

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <Windows.h>
 #include <vector>
 #include <string>
@@ -31,7 +31,7 @@ public:
 	}
 
 	//错误码处理
-	
+	DWORD getLastErrorCode() const { return lastError_; }
 	const std::wstring& getLastErrorApi() const { return lastErrorApi_; };
 
 private:
@@ -40,7 +40,13 @@ private:
 	const IMAGE_NT_HEADERS* ntHeaders_ = nullptr;
 	bool valid_ = false;
 
-	
+	DWORD lastError_ = 0;
 	std::wstring lastErrorApi_;
 	bool Validate();
 };
+
+//Tool Functions
+
+const char* MachineToString(WORD machine);
+
+const char* SubsystemToString(WORD subsystem);

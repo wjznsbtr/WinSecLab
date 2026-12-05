@@ -12,30 +12,29 @@ void Dbgprint(LPCWSTR format, ...)
     OutputDebugStringW(outbuff);
 }
 
-void OutputLastError(LPCWSTR apiName)
+void OutputLastError(LPCWSTR apiName,DWORD err)
 {
-    DWORD err = GetLastError();
+    
     LPVOID buf = nullptr;
     FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM
         | FORMAT_MESSAGE_IGNORE_INSERTS,
         nullptr, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
         (LPWSTR)&buf, 0, nullptr);
-    Dbgprint(L"[%s] 失败，错误码 %#lx：%s\n",apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+    Dbgprint(L"[%s] 失败，错误码 %#lx：%s",apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
     if (buf) LocalFree(buf);
 }
 
-void PrintLastError(LPCWSTR apiName)
+void PrintLastError(LPCWSTR apiName,DWORD err)
 {
-    DWORD err = GetLastError();
+    
     LPVOID buf = nullptr;
-    FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM
+    FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM
         | FORMAT_MESSAGE_IGNORE_INSERTS,
         nullptr, err, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
         (LPWSTR)&buf, 0, nullptr);
-    //wprintf(L"[%s] 失败，错误码 %#lx：%s\n",apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
 
     WCHAR line[512];
-    StringCchPrintfW(line, _countof(line), L"[%s] 失败，错误码 %#lx：%s\n", apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
+    StringCchPrintfW(line, _countof(line), L"[%s] 失败，错误码 %#lx：%s", apiName, err, buf ? (LPCWSTR)buf : L"(无描述)");
 
     HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
     DWORD written = 0;
