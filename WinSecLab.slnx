@@ -8,5 +8,6 @@
   <Project Path="M0.3 错误码翻译器/M0.3 错误码翻译器.vcxproj" Id="8b626114-7754-4eaf-858f-bb6c73b7eab7" />
   <Project Path="M0.4 句柄实验/M0.4 句柄实验.vcxproj" Id="fff88fad-3d40-4937-8ff4-49ad774cf1ab" />
   <Project Path="M0.5 PE头解析器/M0.5 PE头解析器.vcxproj" Id="824096fa-e2dd-4b0b-84bd-70f2fbce128a" />
+  <Project Path="M0.6 节表遍历器/M0.6 节表遍历器.vcxproj" Id="aa6d27db-b01f-4346-ab0a-c17e4b705cbb" />
   <Project Path="M0/M0.vcxproj" Id="849e41b4-bbc0-4722-b529-189fb6d23dc9" />
 </Solution>

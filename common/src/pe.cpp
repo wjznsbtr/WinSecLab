@@ -65,6 +65,12 @@ bool PEFile::Validate()
 	ntHeaders_ = reinterpret_cast<IMAGE_NT_HEADERS*>(buffer_.data() + dosHeader_->e_lfanew);
 	if (ntHeaders_->Signature != IMAGE_NT_SIGNATURE) return false;
 
+	//sectionHeader_
+	sectionHeader_ = reinterpret_cast<const IMAGE_SECTION_HEADER*>(
+		reinterpret_cast<const BYTE*>(&ntHeaders_->OptionalHeader)
+		+ ntHeaders_->FileHeader.SizeOfOptionalHeader
+		);
+
 	//x32/x64
 
 	return true;
