@@ -65,15 +65,44 @@ bool PEFile::Validate()
 	ntHeaders_ = reinterpret_cast<IMAGE_NT_HEADERS*>(buffer_.data() + dosHeader_->e_lfanew);
 	if (ntHeaders_->Signature != IMAGE_NT_SIGNATURE) return false;
 
+	fileHeader_ = &ntHeaders_->FileHeader;
+	optionalHeader_ = &ntHeaders_->OptionalHeader;
+
+	magic_ = ntHeaders_->OptionalHeader.Magic;
+
 	//sectionHeader_
 	sectionHeader_ = reinterpret_cast<const IMAGE_SECTION_HEADER*>(
 		reinterpret_cast<const BYTE*>(&ntHeaders_->OptionalHeader)
 		+ ntHeaders_->FileHeader.SizeOfOptionalHeader
 		);
 
-	//x32/x64
+	
 
 	return true;
+}
+
+BOOL PEFile::RvaToFoa(DWORD rva, PDWORD foa) const
+{
+	if (foa == nullptr) return FALSE;
+	if (rva < optionalHeader_->SizeOfHeaders || optionalHeader_->FileAlignment == optionalHeader_->SectionAlignment)
+	{
+		*foa = rva;
+		return TRUE;
+	}
+	for (int i = 0; i < fileHeader_->NumberOfSections; i++)
+	{
+		if (sectionHeader_[i].VirtualAddress <= rva && rva <= sectionHeader_[i].VirtualAddress + sectionHeader_[i].Misc.VirtualSize)
+		{
+			*foa = sectionHeader_[i].PointerToRawData + rva - sectionHeader_[i].VirtualAddress;
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+const BYTE* PEFile::FoaToPtr(DWORD foa) const
+{
+	return buffer_.data() + foa;
 }
 
 const char* MachineToString(WORD machine)
@@ -98,3 +127,4 @@ const char* SubsystemToString(WORD subsystem)
 	default: return "Unknown";
 	}
 }
+
