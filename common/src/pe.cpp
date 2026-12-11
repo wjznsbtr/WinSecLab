@@ -105,11 +105,26 @@ bool PEFile::Validate()
 BOOL PEFile::RvaToFoa(DWORD rva, PDWORD foa) const
 {
 	if (foa == nullptr) return FALSE;
-	if (rva < optionalHeader64_->SizeOfHeaders || optionalHeader64_->FileAlignment == optionalHeader64_->SectionAlignment)
+	if (magic_ == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
 	{
-		*foa = rva;
-		return TRUE;
+		if (rva < optionalHeader64_->SizeOfHeaders
+			|| optionalHeader64_->FileAlignment == optionalHeader64_->SectionAlignment)
+		{
+			*foa = rva;
+			return TRUE;
+		}
 	}
+	else if (magic_ == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
+	{
+		if (rva < optionalHeader32_->SizeOfHeaders
+			|| optionalHeader32_->FileAlignment == optionalHeader32_->SectionAlignment)
+		{
+			*foa = rva;
+			return TRUE;
+		}
+	}
+	else return FALSE;
+	
 	for (int i = 0; i < fileHeader_->NumberOfSections; i++)
 	{
 		if (sectionHeader_[i].VirtualAddress <= rva && rva <= sectionHeader_[i].VirtualAddress + sectionHeader_[i].Misc.VirtualSize)
