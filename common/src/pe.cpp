@@ -57,34 +57,55 @@ bool PEFile::Validate()
 	//e_magic
 	dosHeader_ = reinterpret_cast<IMAGE_DOS_HEADER*>(buffer_.data());
 	if (dosHeader_->e_magic != IMAGE_DOS_SIGNATURE) return false;
-	
-	//e_lfanew
-	if (buf_size < (size_t)dosHeader_->e_lfanew + sizeof(IMAGE_NT_HEADERS)) return false;
-	
-	//ntHeaders_->Signature
-	ntHeaders_ = reinterpret_cast<IMAGE_NT_HEADERS*>(buffer_.data() + dosHeader_->e_lfanew);
-	if (ntHeaders_->Signature != IMAGE_NT_SIGNATURE) return false;
 
-	fileHeader_ = &ntHeaders_->FileHeader;
-	optionalHeader_ = &ntHeaders_->OptionalHeader;
+	//判断e_lfanew范围，必须涵盖到可选头的magic
+	if (dosHeader_->e_lfanew < 0 ||
+		dosHeader_->e_lfanew + sizeof(DWORD)
+		+ sizeof(IMAGE_FILE_HEADER) + sizeof(WORD) > buf_size)
+		return false;
+	
+	//nt头签名
+	DWORD* pntsign = reinterpret_cast<DWORD*>(buffer_.data() + dosHeader_->e_lfanew);
+	if (*pntsign != IMAGE_NT_SIGNATURE) return false;
 
-	magic_ = ntHeaders_->OptionalHeader.Magic;
+	//文件头
+	fileHeader_ = reinterpret_cast<IMAGE_FILE_HEADER*>(
+		reinterpret_cast<BYTE*>(pntsign) + sizeof(DWORD));
+
+	//得到magic
+	magic_ = *(reinterpret_cast<const WORD*>(
+		reinterpret_cast<const BYTE*>(fileHeader_) + sizeof(IMAGE_FILE_HEADER)
+		));
+	if (magic_ == IMAGE_NT_OPTIONAL_HDR64_MAGIC)
+	{
+		if (buf_size < dosHeader_->e_lfanew + sizeof(IMAGE_NT_HEADERS64)) return false;
+		ntHeaders64_ = reinterpret_cast<IMAGE_NT_HEADERS64*>(buffer_.data() + dosHeader_->e_lfanew);
+		optionalHeader64_ = &ntHeaders64_->OptionalHeader;
+	}
+	else if (magic_ == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
+	{
+		if (buf_size < dosHeader_->e_lfanew + sizeof(IMAGE_NT_HEADERS32)) return false;
+		ntHeaders32_ = reinterpret_cast<IMAGE_NT_HEADERS32*>(buffer_.data() + dosHeader_->e_lfanew);
+		optionalHeader32_ = &ntHeaders32_->OptionalHeader;
+	}
+	else
+	{
+		return false;
+	}
 
 	//sectionHeader_
 	sectionHeader_ = reinterpret_cast<const IMAGE_SECTION_HEADER*>(
-		reinterpret_cast<const BYTE*>(&ntHeaders_->OptionalHeader)
-		+ ntHeaders_->FileHeader.SizeOfOptionalHeader
+		reinterpret_cast<const BYTE*>(fileHeader_)
+		+ sizeof(IMAGE_FILE_HEADER)
+		+ fileHeader_->SizeOfOptionalHeader
 		);
-
-	
-
 	return true;
 }
 
 BOOL PEFile::RvaToFoa(DWORD rva, PDWORD foa) const
 {
 	if (foa == nullptr) return FALSE;
-	if (rva < optionalHeader_->SizeOfHeaders || optionalHeader_->FileAlignment == optionalHeader_->SectionAlignment)
+	if (rva < optionalHeader64_->SizeOfHeaders || optionalHeader64_->FileAlignment == optionalHeader64_->SectionAlignment)
 	{
 		*foa = rva;
 		return TRUE;

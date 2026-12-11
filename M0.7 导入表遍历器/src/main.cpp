@@ -4,7 +4,7 @@
 void printPEinfo(const PEFile& pe)
 {
     const IMAGE_FILE_HEADER* fh = pe.FileHeaders();
-    const IMAGE_OPTIONAL_HEADER* oh = pe.OptionalHeader();
+    const IMAGE_OPTIONAL_HEADER* oh = pe.OptionalHeader64();
     const IMAGE_SECTION_HEADER* sh = pe.SectionHeader();
     
 
